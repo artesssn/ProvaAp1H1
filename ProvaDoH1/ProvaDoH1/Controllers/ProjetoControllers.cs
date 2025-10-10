@@ -1,5 +1,6 @@
 ﻿namespace ProvaDoH1.Controllers
 {
+    using ProvaDoH1.Services;
     using Microsoft.AspNetCore.Mvc;
     using ProvaDoH1.Models;
     using ProvaDoH1.Repository;
@@ -9,14 +10,14 @@
 
     public class ProjetosController : ControllerBase
     {
-        private readonly IProjeto _repositorio;
+        private readonly IProjeto _service;
 
-        public ProjetosController(IProjeto repositorio)
+        public ProjetosController(IProjeto service)
         {
-            _repositorio = repositorio;
+            _service = service;;
         }
 
-        [HttpPost("AdicionarProjeto")]
+        HttpGet("ObterProjetoPorNumero/{numero}")]
         public IActionResult AdicionarProjeto([FromBody] Projeto projeto)
         {
             if (!ModelState.IsValid)
@@ -26,7 +27,7 @@
 
             try
             {
-                var projetoAdicionado = _repositorio.AdicionarProjeto(projeto);
+                var projetoAdicionado = _service.AdicionarProjeto(projeto);
                 return CreatedAtAction(nameof(ObterProjetoPorNumero), new { numero = projetoAdicionado.NroProjeto }, projetoAdicionado);
             }
             catch (Exception ex)
@@ -38,7 +39,7 @@
         [HttpGet("ObterTodosProjetos")]
         public IActionResult ObterTodosProjetos()
         {
-            var projetos = _repositorio.ObterTodosProjetos();
+            var projetos = _service.ObterTodosProjetos();
             return Ok(projetos);
         }
 
@@ -50,21 +51,21 @@
                 return BadRequest(ModelState);
             }
 
-            var visitasRegistradas = _repositorio.RegistrarVisita(visita);
+            var visitasRegistradas = _service.RegistrarVisita(visita);
             return Ok(visitasRegistradas);
         }
 
         [HttpGet("ObterVisitasPorNumeroProjeto/{numeroProjeto}")]
         public IActionResult ObterVisitasPorNumeroProjeto(int numeroProjeto)
         {
-            var visitas = _repositorio.ObterVisitasPorNumeroProjeto(numeroProjeto);
+            var visitas = _service.ObterVisitasPorNumeroProjeto(numeroProjeto);
             return Ok(visitas);
         }
 
         [HttpGet("ObterProjetoPorNumero/{numero}")
         public IActionResult ObterProjetoPorNumero(int numero)
         {
-            var projeto = _repositorio.ObterTodosProjetos().FirstOrDefault(p => p.NroProjeto == numero);
+            var projeto = _service.ObterTodosProjetos().FirstOrDefault(p => p.NroProjeto == numero);
             if (projeto == null)
             {
                 return NotFound();
@@ -73,3 +74,4 @@
         }
     }
 }
+
