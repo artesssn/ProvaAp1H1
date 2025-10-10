@@ -1,11 +1,30 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+using ProvaDoH1.Models;
+using ProvaDoH1.Repository;
 
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
-    <RootNamespace>Estado_Civil</RootNamespace>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+namespace ProvaDoH1.Services
+{
+    public class ProjetoService
+    {
+        private readonly Projeto _repositorio;
 
-</Project>
+        public ProjetoService(Projeto repositorio)
+        {
+            _repositorio = repositorio;
+        }
+
+        public Projeto AdicionarProjeto(Projeto projeto)
+        {
+            if (_repositorio.ObterTodosProjetos().Any(p => p.NroProjeto == projeto.NroProjeto))
+                throw new Exception("Já existe um projeto com este número.");
+
+            return _repositorio.AdicionarProjeto(projeto);
+        }
+
+        public List<Projeto> ObterTodosProjetos() => _repositorio.ObterTodosProjetos();
+
+        public List<Visita> RegistrarVisita(Visita visita) => _repositorio.RegistrarVisita(visita);
+
+        public List<Visita> ObterVisitasPorNumeroProjeto(int numeroProjeto)
+            => _repositorio.ObterVisitasPorNumeroProjeto(numeroProjeto);
+    }
+}
